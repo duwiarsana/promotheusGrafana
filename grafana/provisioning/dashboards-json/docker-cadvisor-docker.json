@@ -1,0 +1,122 @@
+{
+  "id": null,
+  "uid": "docker-cadvisor-local",
+  "title": "Docker cAdvisor Overview",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "tags": ["docker", "cadvisor"],
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {"selected": true},
+        "hide": 0
+      },
+      {
+        "name": "instance",
+        "type": "query",
+        "datasource": {"type": "prometheus", "uid": "$datasource"},
+        "definition": "label_values(up{job=\"cadvisor\"}, instance)",
+        "query": "label_values(up{job=\"cadvisor\"}, instance)",
+        "refresh": 1,
+        "current": {},
+        "includeAll": false
+      },
+      {
+        "name": "service",
+        "type": "query",
+        "datasource": {"type": "prometheus", "uid": "$datasource"},
+        "definition": "label_values(container_cpu_usage_seconds_total{instance=~\"$instance\"}, container_label_com_docker_compose_service)",
+        "query": "label_values(container_cpu_usage_seconds_total{instance=~\"$instance\"}, container_label_com_docker_compose_service)",
+        "refresh": 1,
+        "current": {},
+        "includeAll": true,
+        "allValue": ".*"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "CPU Usage (Container)",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "$datasource"},
+      "targets": [
+        {
+          "expr": "sum by (container_label_com_docker_compose_service) (rate(container_cpu_usage_seconds_total{instance=~\"$instance\", container_label_com_docker_compose_service=~\"$service\", image!=\"\"}[5m]))",
+          "legendFormat": "{{container_label_com_docker_compose_service}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Memory Working Set (Container)",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "$datasource"},
+      "fieldConfig": {"defaults": {"unit": "bytes"}},
+      "targets": [
+        {
+          "expr": "sum by (container_label_com_docker_compose_service) (container_memory_working_set_bytes{instance=~\"$instance\", container_label_com_docker_compose_service=~\"$service\", image!=\"\"})",
+          "legendFormat": "{{container_label_com_docker_compose_service}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Network RX/TX (Container)",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "$datasource"},
+      "fieldConfig": {"defaults": {"unit": "bytes"}},
+      "targets": [
+        {
+          "expr": "sum by (container_label_com_docker_compose_service) (rate(container_network_receive_bytes_total{instance=~\"$instance\", container_label_com_docker_compose_service=~\"$service\"}[5m]))",
+          "legendFormat": "RX {{container_label_com_docker_compose_service}}",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (container_label_com_docker_compose_service) (rate(container_network_transmit_bytes_total{instance=~\"$instance\", container_label_com_docker_compose_service=~\"$service\"}[5m]))",
+          "legendFormat": "TX {{container_label_com_docker_compose_service}}",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Disk IO Read/Write (Container)",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "$datasource"},
+      "fieldConfig": {"defaults": {"unit": "bytes"}},
+      "targets": [
+        {
+          "expr": "sum by (container_label_com_docker_compose_service) (rate(container_fs_reads_bytes_total{instance=~\"$instance\", container_label_com_docker_compose_service=~\"$service\"}[5m]))",
+          "legendFormat": "Read {{container_label_com_docker_compose_service}}",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (container_label_com_docker_compose_service) (rate(container_fs_writes_bytes_total{instance=~\"$instance\", container_label_com_docker_compose_service=~\"$service\"}[5m]))",
+          "legendFormat": "Write {{container_label_com_docker_compose_service}}",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Running Containers",
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 16},
+      "datasource": {"type": "prometheus", "uid": "$datasource"},
+      "targets": [
+        {
+          "expr": "count(count by (container_label_com_docker_compose_service) (container_last_seen{instance=~\"$instance\", image!=\"\"}))",
+          "refId": "A"
+        }
+      ]
+    }
+  ],
+  "time": {"from": "now-6h", "to": "now"}
+}

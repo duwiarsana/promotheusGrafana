@@ -1,0 +1,134 @@
+{
+  "id": null,
+  "uid": "mqtt-pdm1106j-overview",
+  "title": "MQTT PDM1106J Overview",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "tags": ["mqtt", "pdm1106j"],
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {"selected": true},
+        "hide": 0
+      },
+      {
+        "name": "device",
+        "type": "query",
+        "datasource": {"type": "prometheus", "uid": "$datasource"},
+        "definition": "label_values(pdm1106j_power_value, device)",
+        "query": "label_values(pdm1106j_power_value, device)",
+        "refresh": 1,
+        "current": {},
+        "includeAll": true,
+        "allValue": ".*"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Voltage (V)",
+      "gridPos": {"h": 6, "w": 6, "x": 0, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "$datasource"},
+      "fieldConfig": {"defaults": {"unit": "volt"}},
+      "targets": [
+        {"expr": "pdm1106j_voltage_value{device=~\"$device\"}", "refId": "A"}
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Current (A)",
+      "gridPos": {"h": 6, "w": 6, "x": 6, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "$datasource"},
+      "fieldConfig": {"defaults": {"unit": "amp"}},
+      "targets": [
+        {"expr": "pdm1106j_current_value{device=~\"$device\"}", "refId": "A"}
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Power (W)",
+      "gridPos": {"h": 6, "w": 6, "x": 12, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "$datasource"},
+      "fieldConfig": {"defaults": {"unit": "watt"}},
+      "targets": [
+        {"expr": "pdm1106j_power_value{device=~\"$device\"}", "refId": "A"}
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Energy (Wh)",
+      "gridPos": {"h": 6, "w": 6, "x": 18, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "$datasource"},
+      "fieldConfig": {"defaults": {"unit": "watt-hour"}},
+      "targets": [
+        {"expr": "pdm1106j_energy_value{device=~\"$device\"}", "refId": "A"}
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Voltage",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 6},
+      "datasource": {"type": "prometheus", "uid": "$datasource"},
+      "fieldConfig": {"defaults": {"unit": "volt"}},
+      "targets": [
+        {"expr": "pdm1106j_voltage_value{device=~\"$device\"}", "refId": "A", "legendFormat": "{{device}}"}
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Current",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 6},
+      "datasource": {"type": "prometheus", "uid": "$datasource"},
+      "fieldConfig": {"defaults": {"unit": "amp"}},
+      "targets": [
+        {"expr": "pdm1106j_current_value{device=~\"$device\"}", "refId": "A", "legendFormat": "{{device}}"}
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Power",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 14},
+      "datasource": {"type": "prometheus", "uid": "$datasource"},
+      "fieldConfig": {"defaults": {"unit": "watt"}},
+      "targets": [
+        {"expr": "pdm1106j_power_value{device=~\"$device\"}", "refId": "A", "legendFormat": "{{device}}"}
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Power Factor",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 14},
+      "datasource": {"type": "prometheus", "uid": "$datasource"},
+      "targets": [
+        {"expr": "pdm1106j_pf_value{device=~\"$device\"}", "refId": "A", "legendFormat": "{{device}}"}
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Frequency",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 22},
+      "datasource": {"type": "prometheus", "uid": "$datasource"},
+      "fieldConfig": {"defaults": {"unit": "hertz"}},
+      "targets": [
+        {"expr": "pdm1106j_frequency_value{device=~\"$device\"}", "refId": "A", "legendFormat": "{{device}}"}
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Energy",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 22},
+      "datasource": {"type": "prometheus", "uid": "$datasource"},
+      "fieldConfig": {"defaults": {"unit": "watt-hour"}},
+      "targets": [
+        {"expr": "pdm1106j_energy_value{device=~\"$device\"}", "refId": "A", "legendFormat": "{{device}}"}
+      ]
+    }
+  ],
+  "time": {"from": "now-6h", "to": "now"}
+}

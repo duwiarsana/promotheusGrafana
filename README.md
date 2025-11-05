@@ -13,6 +13,7 @@ docker compose --profile node up -d
 #   Prometheus → http://localhost:9090
 #   Grafana    → http://localhost:3000 (admin/admin)
 #   cAdvisor   → http://localhost:8081
+#   Telegraf metrics (MQTT → Prometheus) → http://localhost:9273/metrics
 ```
 
 ## Prerequisites
@@ -49,6 +50,7 @@ This project pre-provisions:
 - Node Exporter Full (ID 1860)
 - Docker/Container Monitoring (ID 14282)
 - Docker cAdvisor Overview (custom for Docker)
+- MQTT PDM1106J Overview (custom dashboard for MQTT metrics)
 
 Find them in Grafana → Dashboards → Browse (General folder). If you don't see them immediately, refresh the page.
 
@@ -67,6 +69,17 @@ To import manually: Dashboards → Import → paste the dashboard ID from grafan
 
   - `rate(container_cpu_usage_seconds_total{image!=""}[5m])`
   - `container_memory_working_set_bytes{image!=""}`
+
+### MQTT verification
+
+- Check Telegraf exporter page: <http://localhost:9273/metrics>
+- Prometheus queries (instant values):
+  - `pdm1106j_voltage_value`
+  - `pdm1106j_current_value`
+  - `pdm1106j_power_value`
+  - `pdm1106j_energy_value`
+  - `pdm1106j_pf_value`
+  - `pdm1106j_frequency_value`
 
 ## Operations
 
@@ -95,12 +108,26 @@ curl -X POST http://localhost:9090/-/reload
 docker compose restart grafana
 ```
 
+## MQTT ingestion (Telegraf)
+
+- Telegraf subscribes to your MQTT broker and exposes metrics for Prometheus at <http://localhost:9273/metrics>.
+- Current config (edit `telegraf/telegraf.conf`):
+  - Broker: `tcp://202.74.74.42:1883` (no auth)
+  - Topics: `PDM1106J/voltage`, `PDM1106J/current`, `PDM1106J/power`, `PDM1106J/energy`, `PDM1106J/pf`, `PDM1106J/fr`
+  - Exported metric names: `pdm1106j_*_value` with labels `device` and `topic`
+- After changing `telegraf/telegraf.conf`, reload the container:
+
+```bash
+docker compose restart telegraf
+```
+
 ## Troubleshooting
 
 - Docker daemon not running: start Docker Desktop, then run `docker compose up -d` again.
 - cAdvisor port 8080 conflict: this project maps host port to `8081` → access cAdvisor at <http://localhost:8081> (internal remains 8080 for Prometheus).
 - `node-exporter` shows DOWN in Prometheus: start the `node` profile or remove the `node-exporter` job from `prometheus.yml` if not needed.
 - Dashboard shows "No data": ensure the data source is Prometheus and variables are populated. Some dashboards targeting Kubernetes won't work as-is on Docker Desktop.
+- MQTT metric shows NaN: ensure the MQTT payload is numeric (e.g., `220.1`). If payload contains units or JSON, adjust `data_format`/parsing in `telegraf/telegraf.conf` accordingly.
 
 ## Notes for Linux
 
